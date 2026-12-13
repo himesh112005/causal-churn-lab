@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Customer Churn Causal & What-If Simulator</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 24px;
+    }
+
+    .container {
+      max-width: 1050px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 24px;
+    }
+
+    .sub {
+      color: #94a3b8;
+      margin-bottom: 20px;
+      font-size: 14px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 800px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 18px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      color: #cbd5e1;
+      margin-top: 12px;
+      margin-bottom: 4px;
+    }
+
+    select,
+    input[type="range"],
+    input[type="number"] {
+      width: 100%;
+    }
+
+    select,
+    input[type="number"] {
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #475569;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 14px;
+    }
+
+    .row-val {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: #38bdf8;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    button {
+      flex: 1;
+      padding: 10px 14px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    button:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .btn-predict {
+      background: #2563eb;
+      color: white;
+    }
+
+    .btn-cf {
+      background: #059669;
+      color: white;
+    }
+
+    .prob-box {
+      background: #0f172a;
+      border-radius: 10px;
+      padding: 14px;
+      border: 1px solid #334155;
+      margin-bottom: 14px;
+    }
+
+    .prob-num {
+      font-size: 28px;
+      font-weight: 700;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-left: 8px;
+    }
+
+    .High {
+      background: #7f1d1d;
+      color: #fca5a5;
+    }
+
+    .Medium {
+      background: #78350f;
+      color: #fcd34d;
+    }
+
+    .Low {
+      background: #064e3b;
+      color: #6ee7b7;
+    }
+
+    .cf-card {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 10px;
+      font-size: 13px;
+    }
+
+    .status {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>Customer Churn What-If Simulator</h1>
+    <div class="sub">Actionable Levers: Complain, CashbackAmount, DaySinceLastOrder</div>
+
+    <div class="grid">
+      <div class="card">
+        <h3>1. Select Customer & Adjust Levers</h3>
+
+        <label for="customerSelect">High-Risk Customer Sample</label>
+        <select id="customerSelect"></select>
+
+        <label for="complainInput">Complain (0 = No, 1 = Yes)</label>
+        <select id="complainInput">
+          <option value="0">0 - No Complaint</option>
+          <option value="1">1 - Has Complaint</option>
+        </select>
+
+        <label for="cashbackInput">
+          <span>CashbackAmount</span>
+          <span class="row-val" id="cashbackVal">0</span>
+        </label>
+        <input id="cashbackInput" type="range" min="0" max="400" step="5" value="150" />
+
+        <label for="daysInput">
+          <span>DaySinceLastOrder</span>
+          <span class="row-val" id="daysVal">0</span>
+        </label>
+        <input id="daysInput" type="range" min="0" max="30" step="1" value="10" />
+
+        <div class="btn-row">
+          <button type="button" class="btn-predict" id="predictBtn" onclick="runPredict()">Predict Churn</button>
+          <button type="button" class="btn-cf" id="cfBtn" onclick="runCounterfactuals()">Get Retention Options</button>
+        </div>
+        <div class="status" id="statusText">Connecting to http://127.0.0.1:8000 ...</div>
+      </div>
+
+      <div class="card">
+        <h3>2. Live Risk & Counterfactual Recommendations</h3>
+        <div class="prob-box">
+          <div style="font-size:12px; color:#94a3b8;">Predicted Churn Probability</div>
+          <div>
+            <span class="prob-num" id="probDisplay">--%</span>
+            <span class="badge" id="riskBadge">--</span>
+          </div>
+        </div>
+
+        <div style="font-size:14px; font-weight:600; margin-bottom:6px;">Recommended Action Plans</div>
+        <div id="cfList">
+          <div style="color:#94a3b8; font-size:13px;">Click "Get Retention Options" to generate counterfactuals.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = "http://127.0.0.1:8000";
+    let customers = [];
+    let currentCustomer = {
+      Complain: 1,
+      CashbackAmount: 150,
+      DaySinceLastOrder: 12,
+      Tenure: 6,
+      SatisfactionScore: 2,
+      WarehouseToHome: 15,
+      PreferedOrderCat: 0,
+      MaritalStatus: 1
+    };
+
+    const cashbackInput = document.getElementById("cashbackInput");
+    const daysInput = document.getElementById("daysInput");
+    const complainInput = document.getElementById("complainInput");
+    const cashbackVal = document.getElementById("cashbackVal");
+    const daysVal = document.getElementById("daysVal");
+    const predictBtn = document.getElementById("predictBtn");
+    const cfBtn = document.getElementById("cfBtn");
+
+    function syncLabels() {
+      cashbackVal.textContent = cashbackInput.value;
+      daysVal.textContent = daysInput.value;
+    }
+
+    cashbackInput.addEventListener("input", () => { syncLabels(); runPredict(); });
+    daysInput.addEventListener("input", () => { syncLabels(); runPredict(); });
+    complainInput.addEventListener("change", () => { runPredict(); });
+
+    function getPayload() {
+      return {
+        ...currentCustomer,
+        Complain: Number(complainInput.value),
+        CashbackAmount: Number(cashbackInput.value),
+        DaySinceLastOrder: Number(daysInput.value)
+      };
+    }
+
+    async function loadCustomers() {
+      try {
+        const res = await fetch(`${API_BASE}/customers?limit=20`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        customers = await res.json();
+        const select = document.getElementById("customerSelect");
+        select.innerHTML = "";
+        customers.forEach((c, idx) => {
+          const opt = document.createElement("option");
+          opt.value = idx;
+          const id = c.Customer_Id ?? idx + 1;
+          const p = c.Churn_Prob !== undefined ? ` (${(Number(c.Churn_Prob) * 100).toFixed(1)}%)` : "";
+          opt.textContent = `Customer #${id}${p}`;
+          select.appendChild(opt);
+        });
+        select.addEventListener("change", (e) => applyCustomer(customers[Number(e.target.value)]));
+        if (customers.length > 0) applyCustomer(customers[0]);
+        document.getElementById("statusText").textContent = `Connected (${customers.length} high-risk customers loaded)`;
+      } catch (err) {
+        document.getElementById("statusText").textContent = `Backend offline or unreachable: ${err.message}`;
+      }
+    }
+
+    function applyCustomer(c) {
+      currentCustomer = {
+        Complain: Number(c.Complain ?? 1),
+        CashbackAmount: Number(c.CashbackAmount ?? 150),
+        DaySinceLastOrder: Number(c.DaySinceLastOrder ?? 10),
+        Tenure: Number(c.Tenure ?? 6),
+        SatisfactionScore: Number(c.SatisfactionScore ?? 2),
+        WarehouseToHome: Number(c.WarehouseToHome ?? 15),
+        PreferedOrderCat: Number(c.PreferedOrderCat ?? 0),
+        MaritalStatus: Number(c.MaritalStatus ?? 1)
+      };
+      complainInput.value = String(currentCustomer.Complain);
+      cashbackInput.value = String(Math.min(400, Math.max(0, currentCustomer.CashbackAmount)));
+      daysInput.value = String(Math.min(30, Math.max(0, currentCustomer.DaySinceLastOrder)));
+      syncLabels();
+      runPredict();
+    }
+
+    async function runPredict() {
+      const prevText = "Predict Churn";
+      predictBtn.disabled = true;
+      predictBtn.textContent = "Predicting...";
+
+      try {
+        const res = await fetch(`${API_BASE}/predict`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(getPayload())
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const pct = (Number(data.churn_probability) * 100).toFixed(1);
+        document.getElementById("probDisplay").textContent = `${pct}%`;
+        const badge = document.getElementById("riskBadge");
+        badge.textContent = data.risk_level;
+        badge.className = `badge ${data.risk_level}`;
+        document.getElementById("statusText").textContent =
+          `Predicted via /predict (${data.risk_level} risk) at ${new Date().toLocaleTimeString()}`;
+      } catch (err) {
+        document.getElementById("statusText").textContent = `Predict failed: ${err.message}`;
+      } finally {
+        predictBtn.disabled = false;
+        predictBtn.textContent = prevText;
+      }
+    }
+
+    async function runCounterfactuals() {
+      const cfList = document.getElementById("cfList");
+      cfList.innerHTML = `<div style="color:#94a3b8; font-size:13px;">Generating recommendations...</div>`;
+      cfBtn.disabled = true;
+      cfBtn.textContent = "Generating...";
+
+      try {
+        const res = await fetch(`${API_BASE}/counterfactuals`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ customer: getPayload(), total_cfs: 3, desired_class: 0 })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (!data.options || data.options.length === 0) {
+          cfList.innerHTML = `<div style="color:#94a3b8; font-size:13px;">No counterfactual options returned.</div>`;
+          return;
+        }
+        cfList.innerHTML = data.options.map((o, i) => `
+          <div class="cf-card">
+            <div><strong>Option ${i + 1}</strong> (${o.source}) — New Risk: <strong>${(Number(o.New_Churn_Prob) * 100).toFixed(1)}%</strong> (Reduction: ${(Number(o.Risk_Reduction) * 100).toFixed(1)}%)</div>
+            <div style="color:#cbd5e1; margin-top:4px;">
+              Complain: <b>${o.Complain}</b> | Cashback: <b>${o.CashbackAmount}</b> | Days Since Order: <b>${o.DaySinceLastOrder}</b>
+            </div>
+          </div>
+        `).join("");
+        document.getElementById("statusText").textContent =
+          `Retention options updated at ${new Date().toLocaleTimeString()}`;
+      } catch (err) {
+        cfList.innerHTML = `<div style="color:#fca5a5; font-size:13px;">Error: ${err.message}</div>`;
+        document.getElementById("statusText").textContent = `Counterfactual failed: ${err.message}`;
+      } finally {
+        cfBtn.disabled = false;
+        cfBtn.textContent = "Get Retention Options";
+      }
+    }
+
+    syncLabels();
+    loadCustomers();
+  </script>
+</body>
+
+</html>
