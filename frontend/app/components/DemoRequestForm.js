@@ -2,10 +2,11 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import emailjs from "@emailjs/browser";
 
-const API_BASE = (
-  process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000"
-).replace(/\/+$/, "");
+const EMAILJS_SERVICE_ID = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID;
+const EMAILJS_TEMPLATE_ID = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID;
+const EMAILJS_PUBLIC_KEY = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY;
 
 const INITIAL_FORM = {
   fullName: "",
@@ -20,11 +21,15 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 export default function DemoRequestForm() {
   const [form, setForm] = useState(INITIAL_FORM);
   const [errors, setErrors] = useState({});
+  const [submitError, setSubmitError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submittedRecord, setSubmittedRecord] = useState(null);
 
   function updateField(field, value) {
     setForm((prev) => ({ ...prev, [field]: value }));
+    if (submitError) {
+      setSubmitError("");
+    }
     if (errors[field]) {
       setErrors((prev) => {
         const next = { ...prev };
@@ -73,49 +78,64 @@ export default function DemoRequestForm() {
 
   async function handleSubmit(e) {
     e.preventDefault();
+    setSubmitError("");
+
     const { isValid, nextErrors, normalized } = validateForm();
     if (!isValid) {
       setErrors(nextErrors);
       return;
     }
 
+    if (
+      !EMAILJS_SERVICE_ID ||
+      !EMAILJS_TEMPLATE_ID ||
+      !EMAILJS_PUBLIC_KEY ||
+      EMAILJS_SERVICE_ID.startsWith("your_") ||
+      EMAILJS_TEMPLATE_ID.startsWith("<") ||
+      EMAILJS_TEMPLATE_ID.startsWith("your_") ||
+      EMAILJS_PUBLIC_KEY.startsWith("your_")
+    ) {
+      setSubmitError(
+        "EmailJS configuration is missing. Set NEXT_PUBLIC_EMAILJS_SERVICE_ID, NEXT_PUBLIC_EMAILJS_TEMPLATE_ID, and NEXT_PUBLIC_EMAILJS_PUBLIC_KEY in frontend/.env.local, or email privacy@causalchurnlab.in directly."
+      );
+      return;
+    }
+
     setIsSubmitting(true);
-    let deliveryMode = "local_confirmation";
 
     try {
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 3000);
-      const res = await fetch(`${API_BASE}/demo-requests`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          full_name: normalized.fullName,
-          work_email: normalized.workEmail,
+      await emailjs.send(
+        EMAILJS_SERVICE_ID,
+        EMAILJS_TEMPLATE_ID,
+        {
+          from_name: normalized.fullName,
+          reply_to: normalized.workEmail,
           company: normalized.company,
-          phone: `${form.countryCode}${normalized.phoneDigits}`,
-        }),
-        signal: controller.signal,
+          phone: `${form.countryCode} ${normalized.phoneDigits}`,
+        },
+        {
+          publicKey: EMAILJS_PUBLIC_KEY,
+        }
+      );
+
+      setSubmittedRecord({
+        ...normalized,
+        submittedAt: new Date().toLocaleTimeString(),
       });
-      clearTimeout(timeout);
-      if (res.ok) {
-        deliveryMode = "api_recorded";
-      }
-    } catch {
-      deliveryMode = "local_confirmation";
+    } catch (err) {
+      const reason = err?.text || err?.message || "Email delivery failed.";
+      setSubmitError(
+        `Unable to send walkthrough request (${reason}). Check your EmailJS credentials and template configuration, or email privacy@causalchurnlab.in directly.`
+      );
     } finally {
       setIsSubmitting(false);
     }
-
-    setSubmittedRecord({
-      ...normalized,
-      deliveryMode,
-      submittedAt: new Date().toLocaleTimeString(),
-    });
   }
 
   function handleReset() {
     setForm(INITIAL_FORM);
     setErrors({});
+    setSubmitError("");
     setSubmittedRecord(null);
   }
 
@@ -124,10 +144,10 @@ export default function DemoRequestForm() {
       <div className="panel-surface">
         <div className="panel-inner">
           <p className="eyebrow-label">Walkthrough confirmation</p>
-          <h3 className="panel-heading">Walkthrough request recorded</h3>
+          <h3 className="panel-heading">Walkthrough request sent</h3>
           <p className="ops-desc">
-            Your walkthrough request has been logged. Our team uses these
-            details only to coordinate the session.
+            Your request has been sent to our inbox. We use these details only
+            to schedule your walkthrough.
           </p>
 
           <div className="confirmation-ledger">
@@ -163,9 +183,7 @@ export default function DemoRequestForm() {
           </div>
 
           <div className="status-line">
-            {submittedRecord.deliveryMode === "api_recorded"
-              ? `Recorded via /demo-requests at ${submittedRecord.submittedAt}`
-              : `Saved locally at ${submittedRecord.submittedAt} (local confirmation fallback)`}
+            {`Sent via EmailJS at ${submittedRecord.submittedAt}`}
           </div>
         </div>
       </div>
@@ -306,6 +324,12 @@ export default function DemoRequestForm() {
             </Link>
             .
           </p>
+
+          {submitError ? (
+            <div className="form-error-banner" role="alert">
+              {submitError}
+            </div>
+          ) : null}
 
           <div className="form-submit-row">
             <button

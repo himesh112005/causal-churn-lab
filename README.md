@@ -88,6 +88,7 @@ churn-causal-whatif/
 │   │   ├── globals.css
 │   │   ├── layout.js
 │   │   └── page.js
+│   ├── .env.example
 │   ├── eslint.config.mjs
 │   ├── next.config.mjs
 │   ├── package-lock.json
