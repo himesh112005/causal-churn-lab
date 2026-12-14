@@ -1,6 +1,6 @@
 # Customer Churn Causal & What-If Simulator (`causal-churn-lab`)
 
-An end-to-end customer churn prediction, causal/counterfactual retention simulation, and exploratory data analysis project designed for a lightweight, low-storage local setup with a FastAPI backend and a zero-bloat static HTML/JS frontend.
+An end-to-end customer churn prediction, causal/counterfactual retention simulation, and exploratory data analysis project designed for a lightweight, low-storage local setup with a FastAPI backend and a minimal Next.js (App Router) + React frontend using plain global CSS.
 
 ---
 
@@ -70,7 +70,14 @@ churn-causal-whatif/
 │       ├── churn_pipeline.joblib
 │       └── high_risk_customers.csv
 ├── frontend/
-│   └── index.html
+│   ├── app/
+│   │   ├── globals.css
+│   │   ├── layout.js
+│   │   └── page.js
+│   ├── eslint.config.mjs
+│   ├── next.config.mjs
+│   ├── package-lock.json
+│   └── package.json
 ├── graph image of dataset/
 │   ├── download.png
 │   ├── download (1).png
@@ -88,5 +95,11 @@ uvicorn main:app --reload
 - Health check: `http://127.0.0.1:8000/health`
 - Endpoints: `/customers`, `/predict`, `/counterfactuals`
 
-### Open the Simulator UI
-Open `frontend/index.html` in your web browser while `uvicorn` is running to select high-risk customers, adjust `Complain`, `CashbackAmount`, and `DaySinceLastOrder`, compute live churn probability (`/predict`), and view retention counterfactuals (`/counterfactuals`).
+### Start the Next.js Frontend
+```bash
+cd frontend
+npm install
+npm run dev
+```
+- Open `http://localhost:3000` in your web browser while the FastAPI backend is running (`NEXT_PUBLIC_API_URL` defaults to `http://127.0.0.1:8000`).
+- Select high-risk customers, adjust `Complain`, `CashbackAmount`, and `DaySinceLastOrder`, compute live churn probability (`/predict`), and view retention counterfactuals (`/counterfactuals`).

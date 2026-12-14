@@ -1,0 +1,190 @@
+* {
+  box-sizing: border-box;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+body {
+  margin: 0;
+  background: #0f172a;
+  color: #f8fafc;
+  padding: 24px;
+}
+
+.container {
+  max-width: 1050px;
+  margin: 0 auto;
+}
+
+h1 {
+  margin: 0 0 6px;
+  font-size: 24px;
+}
+
+.sub {
+  color: #94a3b8;
+  margin-bottom: 20px;
+  font-size: 14px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+@media (max-width: 800px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.card {
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 12px;
+  padding: 18px;
+}
+
+.card h3 {
+  margin-top: 0;
+}
+
+label {
+  display: block;
+  font-size: 13px;
+  color: #cbd5e1;
+  margin-top: 12px;
+  margin-bottom: 4px;
+}
+
+select,
+input[type="range"],
+input[type="number"] {
+  width: 100%;
+}
+
+select,
+input[type="number"] {
+  background: #0f172a;
+  color: #f8fafc;
+  border: 1px solid #475569;
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 14px;
+}
+
+.row-val {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: #38bdf8;
+}
+
+.btn-row {
+  display: flex;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+button {
+  flex: 1;
+  padding: 10px 14px;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.btn-predict {
+  background: #2563eb;
+  color: white;
+}
+
+.btn-cf {
+  background: #059669;
+  color: white;
+}
+
+.prob-box {
+  background: #0f172a;
+  border-radius: 10px;
+  padding: 14px;
+  border: 1px solid #334155;
+  margin-bottom: 14px;
+}
+
+.prob-label {
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+.prob-num {
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  margin-left: 8px;
+}
+
+.High {
+  background: #7f1d1d;
+  color: #fca5a5;
+}
+
+.Medium {
+  background: #78350f;
+  color: #fcd34d;
+}
+
+.Low {
+  background: #064e3b;
+  color: #6ee7b7;
+}
+
+.section-title {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.cf-empty {
+  color: #94a3b8;
+  font-size: 13px;
+}
+
+.cf-error {
+  color: #fca5a5;
+  font-size: 13px;
+}
+
+.cf-card {
+  background: #0f172a;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  padding: 12px;
+  margin-top: 10px;
+  font-size: 13px;
+}
+
+.cf-details {
+  color: #cbd5e1;
+  margin-top: 4px;
+}
+
+.status {
+  font-size: 12px;
+  color: #94a3b8;
+  margin-top: 8px;
+}
