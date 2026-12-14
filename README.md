@@ -6,7 +6,7 @@ An end-to-end customer churn prediction, causal/counterfactual retention simulat
 
 ## 1. Dataset Overview & Schema
 
-The workflow centers on e-commerce customer churn data (including `Churn` / `Churn_Actual` as the target indicator and `Customer_Id` for customer lookup), with high-risk customer samples stored in `backend/artifacts/high_risk_customers.csv` and model/data artifacts in `backend/artifacts/`.
+This project uses the **E-Commerce Customer Churn Analysis** dataset from Kaggle (`shriyashjagtap/e-commerce-customer-churn-analysis`, [Kaggle Dataset](https://www.kaggle.com/datasets/shriyashjagtap/e-commerce-customer-churn-analysis)), with `Churn` / `Churn_Actual` as the churn target and `Customer_Id` for customer lookup. High-risk customer samples are stored in `backend/artifacts/high_risk_customers.csv` alongside model artifacts in `backend/artifacts/`.
 
 ### Key Features & Actionable Levers
 - **Actionable What-If / Counterfactual Levers:**
