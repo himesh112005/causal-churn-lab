@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { Manrope, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import SiteHeader from "./components/SiteHeader";
+import Navbar from "../components/Navbar";
+import CausalAssistant from "../components/CausalAssistant";
 
 const manrope = Manrope({
   subsets: ["latin"],
@@ -17,10 +18,48 @@ const geistMono = Geist_Mono({
   display: "swap",
 });
 
+const siteUrl = (
+  process.env.NEXT_PUBLIC_SITE_URL || "https://causalchurnlab.in"
+).replace(/\/+$/, "");
+
+const defaultTitle =
+  "Causal Churn Lab | Counterfactual customer retention for D2C";
+const defaultDescription =
+  "Prescriptive counterfactual retention software for D2C e-commerce stores using XGBoost churn scoring and DiCE interventions across complaints, cashback, and order recency.";
+
 export const metadata = {
-  title: "Causal Churn Lab | Counterfactual retention engine",
-  description:
-    "Counterfactual customer retention engine for e-commerce stores identifying minimum interventions across Complain, CashbackAmount, and DaySinceLastOrder.",
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: defaultTitle,
+    template: "%s | Causal Churn Lab",
+  },
+  description: defaultDescription,
+  keywords: [
+    "customer churn prevention",
+    "counterfactual retention",
+    "D2C retention software",
+    "XGBoost churn prediction",
+    "DiCE counterfactuals",
+  ],
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    type: "website",
+    url: "/",
+    siteName: "Causal Churn Lab",
+    title: defaultTitle,
+    description: defaultDescription,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: defaultTitle,
+    description: defaultDescription,
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
 };
 
 export default function RootLayout({ children }) {
@@ -29,7 +68,7 @@ export default function RootLayout({ children }) {
       <body>
         <div className="grain-overlay" aria-hidden="true" />
         <div className="page-shell">
-          <SiteHeader />
+          <Navbar />
           {children}
           <footer className="site-footer">
             <div className="footer-inner">
@@ -40,6 +79,9 @@ export default function RootLayout({ children }) {
                 </span>
               </div>
               <nav className="footer-links" aria-label="Footer navigation">
+                <Link href="/" className="footer-link">
+                  Overview
+                </Link>
                 <Link href="/simulator" className="footer-link">
                   Open live churn simulator
                 </Link>
@@ -48,6 +90,12 @@ export default function RootLayout({ children }) {
                 </Link>
                 <Link href="/demo" className="footer-link">
                   Schedule a walkthrough
+                </Link>
+                <Link href="/docs" className="footer-link">
+                  API reference
+                </Link>
+                <Link href="/guides" className="footer-link">
+                  Retention playbook
                 </Link>
                 <Link href="/privacy" className="footer-link">
                   Privacy policy
@@ -58,6 +106,7 @@ export default function RootLayout({ children }) {
               </nav>
             </div>
           </footer>
+          <CausalAssistant />
         </div>
       </body>
     </html>

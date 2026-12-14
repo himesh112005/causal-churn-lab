@@ -1,10 +1,22 @@
 import Link from "next/link";
 import DemoRequestForm from "../components/DemoRequestForm";
 
+const demoTitle = "Schedule a D2C retention walkthrough";
+const demoDescription =
+  "Book a tailored walkthrough of Causal Churn Lab to map store order telemetry, support complaints, and counterfactual retention workflows.";
+
 export const metadata = {
-  title: "Schedule a walkthrough | Causal Churn Lab",
-  description:
-    "Schedule a walkthrough of Causal Churn Lab with your e-commerce retention team.",
+  title: demoTitle,
+  description: demoDescription,
+  alternates: {
+    canonical: "/demo",
+  },
+  openGraph: {
+    type: "website",
+    url: "/demo",
+    title: `${demoTitle} | Causal Churn Lab`,
+    description: demoDescription,
+  },
 };
 
 export default function DemoPage() {

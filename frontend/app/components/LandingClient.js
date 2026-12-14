@@ -198,7 +198,7 @@ export default function LandingClient() {
       </section>
 
       {/* Horizontal comparison ledger */}
-      <section className="ledger-section reveal">
+      <section className="ledger-section reveal" id="comparison">
         <div className="section-header-split">
           <div>
             <p className="eyebrow-label">Intervention ledger</p>
@@ -279,6 +279,160 @@ export default function LandingClient() {
                 <td>
                   Triggers timely reorder nudges before inactivity gaps drift
                   into permanent churn.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      {/* Platform capability matrix */}
+      <section className="ledger-section reveal" id="matrix">
+        <div className="section-header-split">
+          <div>
+            <p className="eyebrow-label">Platform comparison</p>
+            <h2 className="section-heading">
+              Counterfactual retention vs. blanket campaign tools
+            </h2>
+          </div>
+          <p className="section-sub">
+            Compare individual counterfactual optimization against segment-wide
+            coupon workflows.
+          </p>
+        </div>
+
+        <div className="ledger-table-wrap">
+          <table className="ledger-table">
+            <thead>
+              <tr>
+                <th>Capability</th>
+                <th>Causal Churn Lab</th>
+                <th>Blanket campaign tools</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <strong>Intervention decision</strong>
+                </td>
+                <td>
+                  Per-customer counterfactual search across Complain,
+                  CashbackAmount, and DaySinceLastOrder
+                </td>
+                <td className="ledger-cell-muted">
+                  Static segment rules issuing uniform percentage discounts
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <strong>Support friction priority</strong>
+                </td>
+                <td>
+                  Prioritizes Complain 1 to 0 resolution before spending
+                  cashback budget
+                </td>
+                <td className="ledger-cell-muted">
+                  Sends promo coupons regardless of open delivery complaints
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <strong>Operator explainability</strong>
+                </td>
+                <td>
+                  Live what-if sliders, natural-language scenario parsing, and
+                  grounded ROI briefs
+                </td>
+                <td className="ledger-cell-muted">
+                  Aggregate open and click rates without counterfactual bounds
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <strong>Deployment footprint</strong>
+                </td>
+                <td>
+                  Lightweight FastAPI scoring and Next.js App Router storefront
+                  integration
+                </td>
+                <td className="ledger-cell-muted">
+                  Heavyweight third-party SDKs and multi-month setup
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      {/* Transparent D2C pricing ledger */}
+      <section className="ledger-section reveal" id="pricing">
+        <div className="section-header-split">
+          <div>
+            <p className="eyebrow-label">Pricing</p>
+            <h2 className="section-heading">
+              Transparent plans for D2C retention teams
+            </h2>
+          </div>
+          <p className="section-sub">
+            Predictable monthly billing scaled to evaluated shopper profiles
+            with full API and simulator access.
+          </p>
+        </div>
+
+        <div className="ledger-table-wrap">
+          <table className="ledger-table">
+            <thead>
+              <tr>
+                <th>Plan</th>
+                <th>Monthly price</th>
+                <th>Included workflow</th>
+                <th>Next step</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <strong>Starter</strong>
+                </td>
+                <td className="mono">₹4,999/mo</td>
+                <td>
+                  XGBoost scoring API, /simulator workbench, and up to 10,000
+                  monthly shopper evaluations
+                </td>
+                <td>
+                  <Link href="/demo" className="inline-link">
+                    Request walkthrough
+                  </Link>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <strong>Growth</strong>
+                </td>
+                <td className="mono">₹14,999/mo</td>
+                <td>
+                  DiCE counterfactual interventions, Groq retention briefs, and
+                  storefront webhook triggers for up to 50,000 profiles
+                </td>
+                <td>
+                  <Link href="/demo" className="inline-link">
+                    Request walkthrough
+                  </Link>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <strong>Scale</strong>
+                </td>
+                <td className="mono">₹39,999/mo</td>
+                <td>
+                  Custom model calibration on store telemetry, holdout lift
+                  reporting, and dedicated engineering onboarding
+                </td>
+                <td>
+                  <Link href="/demo" className="inline-link">
+                    Request walkthrough
+                  </Link>
                 </td>
               </tr>
             </tbody>

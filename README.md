@@ -64,6 +64,7 @@ Shows linear relationships across numeric columns and correlation with `Churn`:
 ```text
 churn-causal-whatif/
 ├── backend/
+│   ├── .env.example
 │   ├── Dockerfile
 │   ├── main.py
 │   ├── requirements.txt
@@ -76,8 +77,13 @@ churn-causal-whatif/
 │   │   ├── components/
 │   │   │   ├── DemoRequestForm.js
 │   │   │   ├── LandingClient.js
-│   │   │   └── SiteHeader.js
+│   │   │   ├── ShopClient.js
+│   │   │   └── SimulatorClient.js
 │   │   ├── demo/
+│   │   │   └── page.js
+│   │   ├── docs/
+│   │   │   └── page.js
+│   │   ├── guides/
 │   │   │   └── page.js
 │   │   ├── privacy/
 │   │   │   └── page.js
@@ -87,7 +93,12 @@ churn-causal-whatif/
 │   │   │   └── page.js
 │   │   ├── globals.css
 │   │   ├── layout.js
-│   │   └── page.js
+│   │   ├── page.js
+│   │   ├── robots.js
+│   │   └── sitemap.js
+│   ├── components/
+│   │   ├── CausalAssistant.js
+│   │   └── Navbar.js
 │   ├── .env.example
 │   ├── eslint.config.mjs
 │   ├── next.config.mjs
@@ -108,7 +119,7 @@ cd backend
 uvicorn main:app --reload
 ```
 - Health check: `http://127.0.0.1:8000/health`
-- Endpoints: `/customers`, `/predict`, `/counterfactuals`
+- Endpoints: `/customers`, `/predict`, `/counterfactuals`, `/agent/retention-brief`, `/agent/parse-whatif`, `/agent/chat`
 
 ### Start the Next.js Frontend
 ```bash
@@ -121,5 +132,7 @@ npm run dev
   - `/` — **Causal Churn Lab** product landing page with live `/health` API inspection and counterfactual case overview.
   - `/simulator` — Interactive what-if simulator to select high-risk customers, adjust `Complain`, `CashbackAmount`, and `DaySinceLastOrder`, compute live churn probability (`/predict`), and view retention counterfactuals (`/counterfactuals`).
   - `/shop` — Demo e-commerce storefront preview showing live churn risk updates when resolving support complaints or simulating reorders.
+  - `/docs` — API reference, storefront integration guide, and dataset methodology.
+  - `/guides` — D2C retention playbook covering complaint resolution, minimum viable cashback, and holdout measurement.
   - `/demo` — Walkthrough scheduling page with validated demo request form (also embedded on `/`).
   - `/privacy` — Privacy policy detailing walkthrough inquiry handling, simulator telemetry, retention, and contact information.

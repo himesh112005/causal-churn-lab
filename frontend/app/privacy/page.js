@@ -1,9 +1,21 @@
 import Link from "next/link";
 
+const privacyTitle = "Privacy policy";
+const privacyDescription =
+  "Details on how Causal Churn Lab collects, processes, retains, and protects walkthrough inquiries, simulator telemetry, and merchant data.";
+
 export const metadata = {
-  title: "Privacy policy | Causal Churn Lab",
-  description:
-    "How Causal Churn Lab collects, processes, retains, and protects walkthrough and simulator data.",
+  title: privacyTitle,
+  description: privacyDescription,
+  alternates: {
+    canonical: "/privacy",
+  },
+  openGraph: {
+    type: "website",
+    url: "/privacy",
+    title: `${privacyTitle} | Causal Churn Lab`,
+    description: privacyDescription,
+  },
 };
 
 export default function PrivacyPage() {
