@@ -74,8 +74,13 @@ churn-causal-whatif/
 ├── frontend/
 │   ├── app/
 │   │   ├── components/
+│   │   │   ├── DemoRequestForm.js
 │   │   │   ├── LandingClient.js
 │   │   │   └── SiteHeader.js
+│   │   ├── demo/
+│   │   │   └── page.js
+│   │   ├── privacy/
+│   │   │   └── page.js
 │   │   ├── shop/
 │   │   │   └── page.js
 │   │   ├── simulator/
@@ -115,3 +120,5 @@ npm run dev
   - `/` — **Causal Churn Lab** product landing page with live `/health` API inspection and counterfactual case overview.
   - `/simulator` — Interactive what-if simulator to select high-risk customers, adjust `Complain`, `CashbackAmount`, and `DaySinceLastOrder`, compute live churn probability (`/predict`), and view retention counterfactuals (`/counterfactuals`).
   - `/shop` — Demo e-commerce storefront preview showing live churn risk updates when resolving support complaints or simulating reorders.
+  - `/demo` — Walkthrough scheduling page with validated demo request form (also embedded on `/`).
+  - `/privacy` — Privacy policy detailing walkthrough inquiry handling, simulator telemetry, retention, and contact information.

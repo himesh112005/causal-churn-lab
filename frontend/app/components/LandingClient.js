@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import DemoRequestForm from "./DemoRequestForm";
 
 const API_BASE = (
   process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000"
@@ -95,12 +96,12 @@ export default function LandingClient() {
     return () => observer.disconnect();
   }, []);
 
-  const apiStatusLabel =
+  const apiStatusText =
     healthState === "online"
-      ? `API online (${health?.model_source || "artifact_joblib"})`
+      ? `Backend connected (${health?.model_source || "artifact_joblib"})`
       : healthState === "offline"
-        ? "API offline, fallback mode ready"
-        : "Checking FastAPI health";
+        ? "Backend offline, fallback mode ready"
+        : "Checking backend health";
 
   return (
     <main className="main-content">
@@ -108,16 +109,7 @@ export default function LandingClient() {
       <section className="hero-section">
         <div className="hero-grid">
           <div className="hero-copy">
-            <div className="eyebrow-tag">
-              <span
-                className={
-                  healthState === "online"
-                    ? "status-dot status-dot-live"
-                    : "status-dot"
-                }
-              />
-              <span>{apiStatusLabel}</span>
-            </div>
+            <p className="eyebrow-label">Counterfactual retention engine</p>
 
             <h1 className="hero-title">
               Pinpoint the minimum action to keep at-risk shoppers.
@@ -170,9 +162,7 @@ export default function LandingClient() {
                 <span className="proof-title">
                   Verified case: Customer #2244
                 </span>
-                <span className="risk-badge risk-badge-high">
-                  Single-lever flip
-                </span>
+                <span className="quiet-meta mono">Single-lever flip</span>
               </div>
 
               <div className="proof-metrics">
@@ -211,7 +201,7 @@ export default function LandingClient() {
       <section className="ledger-section reveal">
         <div className="section-header-split">
           <div>
-            <span className="eyebrow-tag">Intervention ledger</span>
+            <p className="eyebrow-label">Intervention ledger</p>
             <h2 className="section-heading">
               Counterfactual thresholds grounded in store telemetry
             </h2>
@@ -300,7 +290,7 @@ export default function LandingClient() {
       <section className="operations-section reveal" id="api-inspector">
         <div className="operations-grid">
           <div>
-            <span className="eyebrow-tag">Operational architecture</span>
+            <p className="eyebrow-label">Operational architecture</p>
             <h2 className="section-heading">
               How the retention engine computes each plan
             </h2>
@@ -357,19 +347,7 @@ export default function LandingClient() {
                   <div className="proof-title">FastAPI counterfactual service</div>
                   <div className="ledger-cell-muted mono">{API_BASE}</div>
                 </div>
-                <span
-                  className={
-                    healthState === "online"
-                      ? "risk-badge risk-badge-low"
-                      : "risk-badge risk-badge-medium"
-                  }
-                >
-                  {healthState === "online"
-                    ? "Connected"
-                    : healthState === "offline"
-                      ? "Offline fallback"
-                      : "Checking"}
-                </span>
+                <span className="quiet-meta mono">{apiStatusText}</span>
               </div>
 
               <div className="api-endpoint-list">
@@ -428,6 +406,45 @@ export default function LandingClient() {
               </div>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* Walkthrough request section */}
+      <section className="walkthrough-section reveal" id="walkthrough">
+        <div className="operations-grid">
+          <div>
+            <p className="eyebrow-label">Team onboarding</p>
+            <h2 className="section-heading">Schedule a walkthrough</h2>
+            <p className="section-sub walkthrough-lead">
+              Walk through how Causal Churn Lab maps your store orders, support
+              tickets, and cashback history to minimum counterfactual
+              retention actions.
+            </p>
+            <div className="ops-steps">
+              <div className="ops-step-row">
+                <div className="ops-num">01</div>
+                <div>
+                  <h3 className="ops-title">Evaluate on your own schema</h3>
+                  <p className="ops-desc">
+                    Check how Complain, CashbackAmount, and DaySinceLastOrder
+                    map to your existing customer records.
+                  </p>
+                </div>
+              </div>
+              <div className="ops-step-row">
+                <div className="ops-num">02</div>
+                <div>
+                  <h3 className="ops-title">Review counterfactual accuracy</h3>
+                  <p className="ops-desc">
+                    Compare raw churn probability against DiCE intervention
+                    options on high-risk shopper cohorts.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <DemoRequestForm />
         </div>
       </section>
     </main>

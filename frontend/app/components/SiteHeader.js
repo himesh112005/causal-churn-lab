@@ -46,6 +46,9 @@ export default function SiteHeader() {
           <Link href="/shop" className="nav-link">
             Demo storefront
           </Link>
+          <Link href="/demo" className="nav-link">
+            Schedule a walkthrough
+          </Link>
           <Link href="/simulator" className="nav-cta">
             Open live churn simulator
           </Link>

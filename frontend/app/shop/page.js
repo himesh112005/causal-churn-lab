@@ -216,7 +216,7 @@ export default function ShopDemoPage() {
     <main className="main-content">
       <div className="workspace-header">
         <div>
-          <span className="eyebrow-tag">Demo storefront integration</span>
+          <p className="eyebrow-label">Demo storefront integration</p>
           <h1 className="workspace-title">
             E-commerce checkout and support retention preview
           </h1>
@@ -313,7 +313,13 @@ export default function ShopDemoPage() {
                 <span className="prob-number">
                   {churnProb !== null ? `${(churnProb * 100).toFixed(1)}%` : "--%"}
                 </span>
-                <span className={getRiskBadgeClass(riskLevel)}>{riskLevel}</span>
+                {apiOnline ? (
+                  <span className={getRiskBadgeClass(riskLevel)}>
+                    {riskLevel}
+                  </span>
+                ) : (
+                  <span className="quiet-meta mono">Backend offline</span>
+                )}
               </div>
             </div>
 

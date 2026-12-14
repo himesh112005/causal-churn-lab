@@ -46,6 +46,12 @@ export default function RootLayout({ children }) {
                 <Link href="/shop" className="footer-link">
                   Test demo storefront
                 </Link>
+                <Link href="/demo" className="footer-link">
+                  Schedule a walkthrough
+                </Link>
+                <Link href="/privacy" className="footer-link">
+                  Privacy policy
+                </Link>
                 <Link href="/#api-inspector" className="footer-link">
                   Inspect counterfactual API
                 </Link>

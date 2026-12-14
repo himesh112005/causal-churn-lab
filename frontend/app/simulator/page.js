@@ -245,7 +245,7 @@ export default function SimulatorPage() {
     <main className="main-content">
       <div className="workspace-header">
         <div>
-          <span className="eyebrow-tag">Live counterfactual simulator</span>
+          <p className="eyebrow-label">Live counterfactual simulator</p>
           <h1 className="workspace-title">
             Customer churn what-if simulator
           </h1>
