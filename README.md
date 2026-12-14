@@ -64,13 +64,22 @@ Shows linear relationships across numeric columns and correlation with `Churn`:
 ```text
 churn-causal-whatif/
 ├── backend/
+│   ├── Dockerfile
 │   ├── main.py
+│   ├── requirements.txt
 │   ├── schemas.py
 │   └── artifacts/
 │       ├── churn_pipeline.joblib
 │       └── high_risk_customers.csv
 ├── frontend/
 │   ├── app/
+│   │   ├── components/
+│   │   │   ├── LandingClient.js
+│   │   │   └── SiteHeader.js
+│   │   ├── shop/
+│   │   │   └── page.js
+│   │   ├── simulator/
+│   │   │   └── page.js
 │   │   ├── globals.css
 │   │   ├── layout.js
 │   │   └── page.js
@@ -102,4 +111,7 @@ npm install
 npm run dev
 ```
 - Open `http://localhost:3000` in your web browser while the FastAPI backend is running (`NEXT_PUBLIC_API_URL` defaults to `http://127.0.0.1:8000`).
-- Select high-risk customers, adjust `Complain`, `CashbackAmount`, and `DaySinceLastOrder`, compute live churn probability (`/predict`), and view retention counterfactuals (`/counterfactuals`).
+- Routes:
+  - `/` — **Causal Churn Lab** product landing page with live `/health` API inspection and counterfactual case overview.
+  - `/simulator` — Interactive what-if simulator to select high-risk customers, adjust `Complain`, `CashbackAmount`, and `DaySinceLastOrder`, compute live churn probability (`/predict`), and view retention counterfactuals (`/counterfactuals`).
+  - `/shop` — Demo e-commerce storefront preview showing live churn risk updates when resolving support complaints or simulating reorders.

@@ -1,0 +1,435 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+
+const API_BASE = (
+  process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000"
+).replace(/\/+$/, "");
+
+const FALLBACK_HEALTH = {
+  status: "offline",
+  model_loaded: false,
+  model_source: "local_fallback_unavailable",
+  customers_loaded: 0,
+  dice_available: false,
+  dice_ready: false,
+};
+
+export default function LandingClient() {
+  const [health, setHealth] = useState(null);
+  const [healthState, setHealthState] = useState("checking");
+  const [checkedAt, setCheckedAt] = useState("");
+  const [errorDetail, setErrorDetail] = useState("");
+
+  const fetchHealthPayload = useCallback(async () => {
+    const res = await fetch(`${API_BASE}/health`, { cache: "no-store" });
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status}`);
+    }
+    return res.json();
+  }, []);
+
+  const checkApiHealth = useCallback(async () => {
+    setHealthState("checking");
+    setErrorDetail("");
+    try {
+      const data = await fetchHealthPayload();
+      setHealth(data);
+      setHealthState("online");
+      setCheckedAt(new Date().toLocaleTimeString());
+    } catch (err) {
+      setHealth(FALLBACK_HEALTH);
+      setHealthState("offline");
+      setErrorDetail(err.message || "Connection refused");
+      setCheckedAt(new Date().toLocaleTimeString());
+    }
+  }, [fetchHealthPayload]);
+
+  useEffect(() => {
+    let active = true;
+    fetchHealthPayload()
+      .then((data) => {
+        if (!active) return;
+        setHealth(data);
+        setHealthState("online");
+        setCheckedAt(new Date().toLocaleTimeString());
+      })
+      .catch((err) => {
+        if (!active) return;
+        setHealth(FALLBACK_HEALTH);
+        setHealthState("offline");
+        setErrorDetail(err.message || "Connection refused");
+        setCheckedAt(new Date().toLocaleTimeString());
+      });
+    return () => {
+      active = false;
+    };
+  }, [fetchHealthPayload]);
+
+  useEffect(() => {
+    const nodes = document.querySelectorAll(".reveal");
+    if (!nodes.length) return;
+
+    if (
+      typeof IntersectionObserver === "undefined" ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      nodes.forEach((el) => el.classList.add("reveal-visible"));
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("reveal-visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12 }
+    );
+
+    nodes.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
+
+  const apiStatusLabel =
+    healthState === "online"
+      ? `API online (${health?.model_source || "artifact_joblib"})`
+      : healthState === "offline"
+        ? "API offline, fallback mode ready"
+        : "Checking FastAPI health";
+
+  return (
+    <main className="main-content">
+      {/* Asymmetric 2-column hero */}
+      <section className="hero-section">
+        <div className="hero-grid">
+          <div className="hero-copy">
+            <div className="eyebrow-tag">
+              <span
+                className={
+                  healthState === "online"
+                    ? "status-dot status-dot-live"
+                    : "status-dot"
+                }
+              />
+              <span>{apiStatusLabel}</span>
+            </div>
+
+            <h1 className="hero-title">
+              Pinpoint the minimum action to keep at-risk shoppers.
+            </h1>
+
+            <p className="hero-lead">
+              Causal Churn Lab pairs an XGBoost churn classifier with DiCE
+              counterfactual search to compute the smallest change across
+              Complain, CashbackAmount, and DaySinceLastOrder that flips a
+              high-risk order back to retention.
+            </p>
+
+            <div className="hero-actions">
+              <Link href="/simulator" className="btn-primary">
+                <span>Open live churn simulator</span>
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M3 8H13M13 8L9 4M13 8L9 12"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </Link>
+
+              <Link href="/shop" className="btn-secondary">
+                Test demo storefront
+              </Link>
+            </div>
+
+            <p className="hero-footnote">
+              Trained on e-commerce customer behavior where shoppers with
+              complaints churn at 32.5% compared to 11.0% without complaints.
+            </p>
+          </div>
+
+          <aside
+            className="hero-proof-offset reveal"
+            aria-label="Counterfactual outcome for Customer 2244"
+          >
+            <div className="hero-proof-inner">
+              <div className="proof-header">
+                <span className="proof-title">
+                  Verified case: Customer #2244
+                </span>
+                <span className="risk-badge risk-badge-high">
+                  Single-lever flip
+                </span>
+              </div>
+
+              <div className="proof-metrics">
+                <div className="metric-block">
+                  <span className="metric-label">Baseline risk</span>
+                  <span className="metric-value metric-value-accent">
+                    93.6%
+                  </span>
+                </div>
+                <div className="metric-block">
+                  <span className="metric-label">Counterfactual risk</span>
+                  <span className="metric-value">8.5%</span>
+                </div>
+              </div>
+
+              <div className="proof-delta-row">
+                <div className="proof-kv">
+                  <span className="proof-k">Intervention required</span>
+                  <span className="proof-v">Complain: 1 to 0</span>
+                </div>
+                <div className="proof-kv">
+                  <span className="proof-k">CashbackAmount kept at</span>
+                  <span className="proof-v">145.90</span>
+                </div>
+                <div className="proof-kv">
+                  <span className="proof-k">DaySinceLastOrder kept at</span>
+                  <span className="proof-v">1.0</span>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      {/* Horizontal comparison ledger */}
+      <section className="ledger-section reveal">
+        <div className="section-header-split">
+          <div>
+            <span className="eyebrow-tag">Intervention ledger</span>
+            <h2 className="section-heading">
+              Counterfactual thresholds grounded in store telemetry
+            </h2>
+          </div>
+          <p className="section-sub">
+            Static risk scores only flag who might leave. Counterfactual search
+            isolates which lever moves the probability below threshold without
+            over-discounting.
+          </p>
+        </div>
+
+        <div className="ledger-table-wrap">
+          <table className="ledger-table">
+            <thead>
+              <tr>
+                <th>Segment or lever</th>
+                <th>Observed baseline</th>
+                <th>Minimum intervention</th>
+                <th>Resulting metric</th>
+                <th>Operational meaning</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <strong>Customer #2244</strong>
+                  <div className="ledger-cell-muted">
+                    Tenure 1, Satisfaction 3
+                  </div>
+                </td>
+                <td className="mono">93.6% churn risk</td>
+                <td className="mono">Complain: 1 to 0</td>
+                <td className="mono">8.5% churn risk</td>
+                <td>
+                  Resolving the open support complaint removes churn risk
+                  without increasing cashback.
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <strong>Complaint cohort</strong>
+                  <div className="ledger-cell-muted">
+                    E-commerce dataset split
+                  </div>
+                </td>
+                <td className="mono">32.5% churn rate</td>
+                <td className="mono">Complain = 0</td>
+                <td className="mono">11.0% churn rate</td>
+                <td>
+                  Shoppers with unresolved complaints churn at nearly three
+                  times the baseline rate.
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <strong>CashbackAmount</strong>
+                  <div className="ledger-cell-muted">Continuous lever</div>
+                </td>
+                <td className="mono">0.00 to 400.00</td>
+                <td className="mono">+50 to +150 step search</td>
+                <td className="mono">Targeted credit</td>
+                <td>
+                  Caps retention incentives to the smallest cashback delta needed
+                  when complaints are already zero.
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <strong>DaySinceLastOrder</strong>
+                  <div className="ledger-cell-muted">Recency lever</div>
+                </td>
+                <td className="mono">0 to 30 days</td>
+                <td className="mono">Re-order within 7 days</td>
+                <td className="mono">Recency recovery</td>
+                <td>
+                  Triggers timely reorder nudges before inactivity gaps drift
+                  into permanent churn.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      {/* 2-column operational breakdown + live API inspector */}
+      <section className="operations-section reveal" id="api-inspector">
+        <div className="operations-grid">
+          <div>
+            <span className="eyebrow-tag">Operational architecture</span>
+            <h2 className="section-heading">
+              How the retention engine computes each plan
+            </h2>
+
+            <div className="ops-steps">
+              <div className="ops-step-row">
+                <div className="ops-num">01</div>
+                <div>
+                  <h3 className="ops-title">
+                    Score live churn probability via XGBoost
+                  </h3>
+                  <p className="ops-desc">
+                    FastAPI evaluates the eight customer and order features
+                    through the saved ColumnTransformer and XGBoost pipeline on
+                    every slider change.
+                  </p>
+                </div>
+              </div>
+
+              <div className="ops-step-row">
+                <div className="ops-num">02</div>
+                <div>
+                  <h3 className="ops-title">
+                    Search actionable counterfactuals with DiCE
+                  </h3>
+                  <p className="ops-desc">
+                    Immutable demographics stay locked while DiCE varies only
+                    Complain, CashbackAmount, and DaySinceLastOrder toward class
+                    0.
+                  </p>
+                </div>
+              </div>
+
+              <div className="ops-step-row">
+                <div className="ops-num">03</div>
+                <div>
+                  <h3 className="ops-title">
+                    Serve deterministic fallback when DiCE is constrained
+                  </h3>
+                  <p className="ops-desc">
+                    If random counterfactual sampling finds no valid flip within
+                    permitted bounds, the backend evaluates ranked what-if
+                    interventions so the UI always returns concrete options.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="api-panel-outer">
+            <div className="api-panel-inner">
+              <div className="api-panel-top">
+                <div>
+                  <div className="proof-title">FastAPI counterfactual service</div>
+                  <div className="ledger-cell-muted mono">{API_BASE}</div>
+                </div>
+                <span
+                  className={
+                    healthState === "online"
+                      ? "risk-badge risk-badge-low"
+                      : "risk-badge risk-badge-medium"
+                  }
+                >
+                  {healthState === "online"
+                    ? "Connected"
+                    : healthState === "offline"
+                      ? "Offline fallback"
+                      : "Checking"}
+                </span>
+              </div>
+
+              <div className="api-endpoint-list">
+                <div className="api-endpoint-row">
+                  <span className="mono">GET /customers?limit=20</span>
+                  <span className="ledger-cell-muted">High-risk queue</span>
+                </div>
+                <div className="api-endpoint-row">
+                  <span className="mono">POST /predict</span>
+                  <span className="ledger-cell-muted">Live probability</span>
+                </div>
+                <div className="api-endpoint-row">
+                  <span className="mono">POST /counterfactuals</span>
+                  <span className="ledger-cell-muted">Minimum action plans</span>
+                </div>
+              </div>
+
+              <pre className="api-code-box">
+                {healthState === "offline"
+                  ? JSON.stringify(
+                      {
+                        status: "offline",
+                        api_base: API_BASE,
+                        reason: errorDetail || "Backend unreachable",
+                        fallback_behavior:
+                          "Landing metrics remain available. Start uvicorn on port 8000 for live predictions.",
+                        checked_at: checkedAt || "pending",
+                      },
+                      null,
+                      2
+                    )
+                  : JSON.stringify(
+                      {
+                        ...(health || { status: "checking" }),
+                        checked_at: checkedAt || "pending",
+                      },
+                      null,
+                      2
+                    )}
+              </pre>
+
+              <div className="api-panel-actions">
+                <button
+                  type="button"
+                  className="btn-primary"
+                  onClick={checkApiHealth}
+                  disabled={healthState === "checking"}
+                >
+                  {healthState === "checking"
+                    ? "Inspecting counterfactual API..."
+                    : "Inspect counterfactual API"}
+                </button>
+                <Link href="/simulator" className="btn-ghost">
+                  Open live churn simulator
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  );
+}
