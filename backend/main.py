@@ -1,4 +1,6 @@
 import os
+import struct
+import tempfile
 from typing import Any, Dict, List
 
 import joblib
@@ -7,9 +9,12 @@ import pandas as pd
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from sklearn.compose import ColumnTransformer
+import sklearn.compose._column_transformer as _ct_module
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
+import xgboost as xgb
 from xgboost import XGBClassifier
+import xgboost.core as _xgb_core
 
 try:
     import dice_ml
@@ -57,6 +62,125 @@ pipeline = None
 customers_df = pd.DataFrame()
 dice_exp = None
 model_source = "none"
+
+
+def _read_ubj_int(buf: bytes, pos: int) -> tuple[int, int]:
+    lt = buf[pos : pos + 1]
+    pos += 1
+    if lt == b"L":
+        return struct.unpack(">q", buf[pos : pos + 8])[0], pos + 8
+    if lt == b"l":
+        return struct.unpack(">i", buf[pos : pos + 4])[0], pos + 4
+    if lt == b"I":
+        return struct.unpack(">h", buf[pos : pos + 2])[0], pos + 2
+    if lt in (b"i", b"U"):
+        return buf[pos], pos + 1
+    raise ValueError(f"Unsupported UBJSON length tag: {lt!r}")
+
+
+def _skip_ubj_value(buf: bytes, pos: int) -> int:
+    t = buf[pos : pos + 1]
+    pos += 1
+    if t in (b"Z", b"N", b"T", b"F"):
+        return pos
+    if t in (b"i", b"U", b"C"):
+        return pos + 1
+    if t == b"I":
+        return pos + 2
+    if t in (b"l", b"d"):
+        return pos + 4
+    if t in (b"L", b"D"):
+        return pos + 8
+    if t == b"S":
+        n, pos = _read_ubj_int(buf, pos)
+        return pos + n
+    if t == b"[":
+        if buf[pos : pos + 1] == b"$":
+            elem_t = buf[pos + 1 : pos + 2]
+            pos += 2
+            if buf[pos : pos + 1] != b"#":
+                raise ValueError("Expected '#' after UBJSON typed array marker")
+            n, pos = _read_ubj_int(buf, pos + 1)
+            sizes = {b"i": 1, b"U": 1, b"I": 2, b"l": 4, b"L": 8, b"d": 4, b"D": 8}
+            return pos + n * sizes[elem_t]
+        if buf[pos : pos + 1] == b"#":
+            n, pos = _read_ubj_int(buf, pos + 1)
+            for _ in range(n):
+                pos = _skip_ubj_value(buf, pos)
+            return pos
+        while buf[pos : pos + 1] != b"]":
+            pos = _skip_ubj_value(buf, pos)
+        return pos + 1
+    if t == b"{":
+        while buf[pos : pos + 1] != b"}":
+            klen, pos = _read_ubj_int(buf, pos)
+            pos = _skip_ubj_value(buf, pos + klen)
+        return pos + 1
+    raise ValueError(f"Unsupported UBJSON type tag: {t!r}")
+
+
+def _extract_ubj_top_key(buf: bytes, target_key: bytes) -> bytes | None:
+    if not buf.startswith(b"{"):
+        return None
+    pos = 1
+    while pos < len(buf) and buf[pos : pos + 1] != b"}":
+        klen, pos = _read_ubj_int(buf, pos)
+        key = buf[pos : pos + klen]
+        v_start = pos + klen
+        v_end = _skip_ubj_value(buf, v_start)
+        if key == target_key:
+            return buf[v_start:v_end]
+        pos = v_end
+    return None
+
+
+def _load_artifact_pipeline(model_path: str) -> Pipeline:
+    try:
+        return joblib.load(model_path)
+    except Exception:
+        # Cross-version compatibility shim for scikit-learn (<1.7) and xgboost (<3.4) pickles.
+        if not hasattr(_ct_module, "_RemainderColsList"):
+            class _RemainderColsList(list):
+                pass
+            _ct_module._RemainderColsList = _RemainderColsList
+
+        captured: Dict[str, Any] = {}
+        orig_setstate = _xgb_core.Booster.__setstate__
+
+        def _capture_setstate(self, state: Dict[str, Any]) -> None:
+            captured["handle"] = state.get("handle")
+            self.handle = None
+
+        _xgb_core.Booster.__setstate__ = _capture_setstate
+        try:
+            loaded = joblib.load(model_path)
+        finally:
+            _xgb_core.Booster.__setstate__ = orig_setstate
+
+        raw_handle = captured.get("handle")
+        if not raw_handle:
+            raise ValueError("Missing serialized XGBoost booster handle in artifact")
+
+        model_ubj = _extract_ubj_top_key(bytes(raw_handle), b"Model")
+        if not model_ubj:
+            raise ValueError("Could not extract 'Model' UBJSON subtree from artifact")
+
+        tmp_path = None
+        try:
+            with tempfile.NamedTemporaryFile(suffix=".ubj", delete=False) as tmp:
+                tmp.write(model_ubj)
+                tmp_path = tmp.name
+            booster = xgb.Booster()
+            booster.load_model(tmp_path)
+        finally:
+            if tmp_path and os.path.exists(tmp_path):
+                os.remove(tmp_path)
+
+        model_step = loaded.named_steps.get("model") if hasattr(loaded, "named_steps") else None
+        if model_step is None:
+            raise ValueError("Loaded pipeline does not contain a 'model' step")
+        model_step._Booster = booster
+        return loaded
 
 
 def _build_local_fallback_pipeline(df: pd.DataFrame) -> Pipeline | None:
@@ -136,7 +260,7 @@ def load_assets() -> None:
 
     if os.path.exists(MODEL_PATH):
         try:
-            pipeline = joblib.load(MODEL_PATH)
+            pipeline = _load_artifact_pipeline(MODEL_PATH)
             model_source = "artifact_joblib"
         except Exception as exc:
             print(f"Artifact load skipped ({exc}); building local fallback model.")

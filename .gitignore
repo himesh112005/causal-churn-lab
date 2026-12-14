@@ -1,18 +1,17 @@
-# Python / ML
 __pycache__/
-*.pyc
-venv/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
 .venv/
+venv/
+env/
+.env
+data/
+*.csv
 *.joblib
 *.pkl
-data/
-artifacts/
-
-# Node / Next.js
-node_modules/
-.next/
-out/
-
-# Secrets
-.env
-kaggle.json
+.DS_Store
+Thumbs.db

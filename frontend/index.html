@@ -191,7 +191,7 @@
           <span>CashbackAmount</span>
           <span class="row-val" id="cashbackVal">0</span>
         </label>
-        <input id="cashbackInput" type="range" min="0" max="400" step="5" value="150" />
+        <input id="cashbackInput" type="range" min="0" max="400" step="0.01" value="150" />
 
         <label for="daysInput">
           <span>DaySinceLastOrder</span>
@@ -246,13 +246,22 @@
     const predictBtn = document.getElementById("predictBtn");
     const cfBtn = document.getElementById("cfBtn");
 
+    let predictTimer = null;
+    let predictController = null;
+    let predictSeq = 0;
+
     function syncLabels() {
-      cashbackVal.textContent = cashbackInput.value;
+      cashbackVal.textContent = Number(cashbackInput.value).toFixed(2).replace(/\.00$/, "");
       daysVal.textContent = daysInput.value;
     }
 
-    cashbackInput.addEventListener("input", () => { syncLabels(); runPredict(); });
-    daysInput.addEventListener("input", () => { syncLabels(); runPredict(); });
+    function schedulePredict() {
+      clearTimeout(predictTimer);
+      predictTimer = setTimeout(() => runPredict(), 120);
+    }
+
+    cashbackInput.addEventListener("input", () => { syncLabels(); schedulePredict(); });
+    daysInput.addEventListener("input", () => { syncLabels(); schedulePredict(); });
     complainInput.addEventListener("change", () => { runPredict(); });
 
     function getPayload() {
@@ -306,18 +315,25 @@
     }
 
     async function runPredict() {
+      clearTimeout(predictTimer);
+      if (predictController) {
+        predictController.abort();
+      }
+      predictController = new AbortController();
+      const seq = ++predictSeq;
       const prevText = "Predict Churn";
-      predictBtn.disabled = true;
       predictBtn.textContent = "Predicting...";
 
       try {
         const res = await fetch(`${API_BASE}/predict`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(getPayload())
+          body: JSON.stringify(getPayload()),
+          signal: predictController.signal
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
+        if (seq !== predictSeq) return;
         const pct = (Number(data.churn_probability) * 100).toFixed(1);
         document.getElementById("probDisplay").textContent = `${pct}%`;
         const badge = document.getElementById("riskBadge");
@@ -326,10 +342,16 @@
         document.getElementById("statusText").textContent =
           `Predicted via /predict (${data.risk_level} risk) at ${new Date().toLocaleTimeString()}`;
       } catch (err) {
+        if (err.name === "AbortError" || seq !== predictSeq) return;
+        document.getElementById("probDisplay").textContent = "--%";
+        const badge = document.getElementById("riskBadge");
+        badge.textContent = "Error";
+        badge.className = "badge High";
         document.getElementById("statusText").textContent = `Predict failed: ${err.message}`;
       } finally {
-        predictBtn.disabled = false;
-        predictBtn.textContent = prevText;
+        if (seq === predictSeq) {
+          predictBtn.textContent = prevText;
+        }
       }
     }
 
