@@ -443,7 +443,7 @@ export default function LandingClient() {
       {/* 2-column operational breakdown + live API inspector */}
       <section className="operations-section reveal" id="api-inspector">
         <div className="operations-grid">
-          <div>
+          <div id="thesis">
             <p className="eyebrow-label">Operational architecture</p>
             <h2 className="section-heading">
               How the retention engine computes each plan

@@ -460,7 +460,11 @@ export default function SimulatorPage() {
 
             <div className="status-line">{statusText}</div>
 
-            <form onSubmit={handleParseWhatIf} className="nl-whatif-box">
+            <form
+              onSubmit={handleParseWhatIf}
+              id="whatif-bar"
+              className="nl-whatif-box"
+            >
               <label htmlFor="nlWhatIfInput" className="field-label">
                 <span>Describe a what-if scenario</span>
               </label>

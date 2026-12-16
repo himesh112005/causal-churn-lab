@@ -653,7 +653,7 @@ export default function ShopDemoPage() {
           </div>
         </section>
 
-        <section className="panel-surface">
+        <section className="panel-surface" id="telemetry">
           <div className="panel-inner">
             <h2 className="panel-heading">
               2. Live customer telemetry and order log

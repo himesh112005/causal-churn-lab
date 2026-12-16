@@ -39,9 +39,15 @@ export default function CausalAssistant() {
       setLiveMetrics(event.detail || null);
     }
 
+    function handleOpenEvent() {
+      setIsOpen(true);
+    }
+
     window.addEventListener("ccl:metrics", handleMetricsEvent);
+    window.addEventListener("ccl:open-assistant", handleOpenEvent);
     return () => {
       window.removeEventListener("ccl:metrics", handleMetricsEvent);
+      window.removeEventListener("ccl:open-assistant", handleOpenEvent);
     };
   }, []);
 
