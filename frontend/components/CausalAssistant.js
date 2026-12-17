@@ -221,6 +221,7 @@ export default function CausalAssistant() {
         </div>
       ) : (
         <button
+          id="assistant-trigger"
           type="button"
           className="assistant-trigger"
           onClick={() => setIsOpen(true)}

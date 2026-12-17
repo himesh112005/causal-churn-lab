@@ -1,7 +1,7 @@
-import Link from "next/link";
 import { Manrope, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import Navbar from "../components/Navbar";
+import Footer from "../components/Footer";
 import CausalAssistant from "../components/CausalAssistant";
 
 const manrope = Manrope({
@@ -70,42 +70,7 @@ export default function RootLayout({ children }) {
         <div className="page-shell">
           <Navbar />
           {children}
-          <footer className="site-footer">
-            <div className="footer-inner">
-              <div className="footer-brand">
-                <span className="footer-name">Causal Churn Lab</span>
-                <span className="footer-meta">
-                  Counterfactual retention engine for e-commerce teams
-                </span>
-              </div>
-              <nav className="footer-links" aria-label="Footer navigation">
-                <Link href="/" className="footer-link">
-                  Overview
-                </Link>
-                <Link href="/simulator" className="footer-link">
-                  Open live churn simulator
-                </Link>
-                <Link href="/shop" className="footer-link">
-                  Test demo storefront
-                </Link>
-                <Link href="/demo" className="footer-link">
-                  Schedule a walkthrough
-                </Link>
-                <Link href="/docs" className="footer-link">
-                  API reference
-                </Link>
-                <Link href="/guides" className="footer-link">
-                  Retention playbook
-                </Link>
-                <Link href="/privacy" className="footer-link">
-                  Privacy policy
-                </Link>
-                <Link href="/#api-inspector" className="footer-link">
-                  Inspect counterfactual API
-                </Link>
-              </nav>
-            </div>
-          </footer>
+          <Footer />
           <CausalAssistant />
         </div>
       </body>
